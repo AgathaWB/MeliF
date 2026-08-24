@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Sala de Aula — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav(${user}, ${isAdmin})}"></div>
+
+<div class="container">
+  <h1 class="page-title font-display">Sala de Aula</h1>
+  <p class="page-subtitle">Acompanhamento das análises da turma</p>
+
+  <form th:action="@{/analysis/classroom}" method="get" class="card toolbar" style="margin-bottom:24px">
+    <div th:if="${isAdmin}">
+      <label for="userId">Aluno</label>
+      <select id="userId" name="userId" onchange="this.form.submit()">
+        <option value="">Todos os alunos</option>
+        <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.name}"
+                th:selected="${selectedUserId != null and selectedUserId == u.id}"></option>
+      </select>
+    </div>
+    <div>
+      <label for="year">Ano</label>
+      <select id="year" name="year" onchange="this.form.submit()">
+        <option value="">Todos os anos</option>
+        <option th:each="y : ${years}" th:value="${y}" th:text="${y}"
+                th:selected="${selectedYear != null and selectedYear == y}"></option>
+      </select>
+    </div>
+  </form>
+
+  <div class="table-wrap" th:if="${!analyses.isEmpty()}">
+    <table class="table-melif">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Espécie</th>
+          <th>Ano</th>
+          <th>Analista</th>
+          <th>Umidade</th>
+          <th>HMF</th>
+          <th>pH</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${analyses}">
+          <td th:text="${a.sampleCode}"></td>
+          <td th:text="${a.species}"></td>
+          <td th:text="${a.year}"></td>
+          <td th:text="${a.user.name}"></td>
+          <td th:text="${a.umidade}"></td>
+          <td th:text="${a.hmf}"></td>
+          <td th:text="${a.ph}"></td>
+          <td th:text="${a.createdAt}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" th:if="${analyses.isEmpty()}">Nenhuma análise encontrada para este filtro.</div>
+</div>
+</body>
+</html>

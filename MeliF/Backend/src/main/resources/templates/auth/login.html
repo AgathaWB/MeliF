@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Entrar — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h1 class="font-display">🍯 MeliF</h1>
+    <p class="sub">Plataforma de Análise Físico-Química de Méis</p>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+
+    <form th:action="@{/auth/login}" method="post">
+      <label for="username">E-mail</label>
+      <input type="email" id="username" name="username" required autofocus placeholder="seu@email.com">
+
+      <label for="password">Senha</label>
+      <input type="password" id="password" name="password" required placeholder="••••••••">
+
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+
+    <p class="auth-footer">
+      Não tem conta? <a th:href="@{/auth/register}">Cadastre-se</a>
+    </p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Buscar Análises — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav(${user}, ${isAdmin})}"></div>
+
+<div class="container">
+  <h1 class="page-title font-display">Buscar Análises</h1>
+  <p class="page-subtitle">Filtre por ano, espécie e outros critérios</p>
+
+  <form th:action="@{/analysis/search}" th:object="${filter}" method="post" class="card" style="margin-bottom:24px">
+
+    <div class="form-row">
+      <div>
+        <label for="sampleCode">Código da amostra</label>
+        <input type="text" id="sampleCode" th:field="*{sampleCode}" placeholder="ex: MEL-2026-001">
+      </div>
+      <div>
+        <label for="yearFrom">Ano de</label>
+        <input type="number" id="yearFrom" th:field="*{yearFrom}" placeholder="2019">
+      </div>
+      <div>
+        <label for="yearTo">Ano até</label>
+        <input type="number" id="yearTo" th:field="*{yearTo}" placeholder="2026">
+      </div>
+    </div>
+
+    <div th:if="${isAdmin}">
+      <label for="userId">Analista (apenas admin)</label>
+      <select id="userId" th:field="*{userId}">
+        <option value="">Todos</option>
+        <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.name}"></option>
+      </select>
+    </div>
+
+    <label>Espécie</label>
+    <select name="species" multiple size="4" style="margin-bottom:16px">
+      <option th:each="s : ${species}" th:value="${s}" th:text="${s}"></option>
+    </select>
+
+    <label>Parâmetros a incluir na exportação</label>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="parameters" value="umidade"> Umidade</label>
+      <label><input type="checkbox" name="parameters" value="acucaresRedutores"> Açúcares redutores</label>
+      <label><input type="checkbox" name="parameters" value="sacaroseAparente"> Sacarose aparente</label>
+      <label><input type="checkbox" name="parameters" value="solidosInsolaveis"> Sólidos insolúveis</label>
+      <label><input type="checkbox" name="parameters" value="cinzas"> Cinzas</label>
+      <label><input type="checkbox" name="parameters" value="acidezLivre"> Acidez livre</label>
+      <label><input type="checkbox" name="parameters" value="hmf"> HMF</label>
+      <label><input type="checkbox" name="parameters" value="atividadeDiastatica"> Atividade diastásica</label>
+      <label><input type="checkbox" name="parameters" value="ph"> pH</label>
+      <label><input type="checkbox" name="parameters" value="cor"> Cor</label>
+      <label><input type="checkbox" name="parameters" value="condutividadeEletrica"> Condutividade elétrica</label>
+    </div>
+
+    <div class="toolbar">
+      <button type="submit" class="btn btn-primary">Buscar</button>
+      <button type="submit" th:formaction="@{/analysis/export}" class="btn btn-outline">Exportar Excel</button>
+    </div>
+  </form>
+
+  <div th:if="${searched}">
+    <div class="section-header">
+      <h2 class="font-display" style="margin:0">Resultados (<span th:text="${results.size()}">0</span>)</h2>
+    </div>
+
+    <div class="table-wrap" th:if="${!results.isEmpty()}">
+      <table class="table-melif">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Espécie</th>
+            <th>Ano</th>
+            <th>Analista</th>
+            <th>Umidade</th>
+            <th>Açúcares Red.</th>
+            <th>Sacarose Ap.</th>
+            <th>Sólidos Ins.</th>
+            <th>Cinzas</th>
+            <th>Acidez</th>
+            <th>HMF</th>
+            <th>Diastase</th>
+            <th>pH</th>
+            <th>Cor</th>
+            <th>Condutiv.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${results}">
+            <td th:text="${a.sampleCode}"></td>
+            <td th:text="${a.species}"></td>
+            <td th:text="${a.year}"></td>
+            <td th:text="${a.user.name}"></td>
+            <td th:text="${a.umidade}"></td>
+            <td th:text="${a.acucaresRedutores}"></td>
+            <td th:text="${a.sacaroseAparente}"></td>
+            <td th:text="${a.solidosInsolaveis}"></td>
+            <td th:text="${a.cinzas}"></td>
+            <td th:text="${a.acidezLivre}"></td>
+            <td th:text="${a.hmf}"></td>
+            <td th:text="${a.atividadeDiastatica}"></td>
+            <td th:text="${a.ph}"></td>
+            <td th:text="${a.cor}"></td>
+            <td th:text="${a.condutividadeEletrica}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="empty-state" th:if="${results.isEmpty()}">Nenhuma análise encontrada com os filtros informados.</div>
+  </div>
+</div>
+</body>
+</html>
