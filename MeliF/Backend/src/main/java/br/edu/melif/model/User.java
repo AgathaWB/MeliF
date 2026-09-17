@@ -33,10 +33,7 @@ public class User {
     @Column(nullable = false)
     private LocalDate createdAt = LocalDate.now();
 
-    @Column(nullable = false)
-    private boolean active = true;
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Analysis> analyses;
 
     public enum Role {

@@ -49,6 +49,10 @@ public class AnalysisService {
     public List<Integer> distinctYears() {
         return repo.findDistinctYears();
     }
+    
+    public List<Analysis> findByIds(List<Long> ids) {
+        return repo.findAllById(ids);
+    }
 
     public byte[] exportToExcel(List<Analysis> analyses, List<String> params) throws IOException {
         try (Workbook wb = new XSSFWorkbook()) {

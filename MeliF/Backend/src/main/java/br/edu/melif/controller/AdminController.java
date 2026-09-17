@@ -46,10 +46,14 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    @PostMapping("/users/{id}/deactivate")
-    public String deactivateUser(@PathVariable Long id, RedirectAttributes ra) {
-        userService.deactivate(id);
-        ra.addFlashAttribute("success", "Usuário desativado.");
+    @PostMapping("/users/{id}/delete")
+    public String deleteUser(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            userService.delete(id);
+            ra.addFlashAttribute("success", "Usuário excluído.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", "Não foi possível excluir o usuário: " + e.getMessage());
+        }
         return "redirect:/admin";
     }
 }

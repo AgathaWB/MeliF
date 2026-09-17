@@ -37,7 +37,6 @@
           <th>Nome</th>
           <th>E-mail</th>
           <th>Perfil</th>
-          <th>Status</th>
           <th>Criado em</th>
           <th>Ação</th>
         </tr>
@@ -49,11 +48,11 @@
           <td>
             <span class="badge" th:classappend="${u.role.name() == 'ADMIN'} ? 'badge-admin' : 'badge-user'" th:text="${u.role}"></span>
           </td>
-          <td th:text="${u.active} ? 'Ativo' : 'Inativo'"></td>
           <td th:text="${u.createdAt}"></td>
           <td>
-            <form th:if="${u.active}" th:action="@{/admin/users/{id}/deactivate(id=${u.id})}" method="post" style="display:inline">
-              <button type="submit" class="btn btn-danger" style="padding:6px 12px;font-size:12px">Desativar</button>
+            <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" style="display:inline"
+                  onsubmit="return confirm('Excluir este usuário e todas as análises cadastradas por ele? Essa ação não pode ser desfeita.');">
+              <button type="submit" class="btn btn-danger" style="padding:6px 12px;font-size:12px">Excluir</button>
             </form>
           </td>
         </tr>

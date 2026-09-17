@@ -4,6 +4,7 @@ import br.edu.melif.dto.AnalysisFilterDTO;
 import br.edu.melif.model.Analysis;
 import br.edu.melif.model.User;
 import br.edu.melif.service.AnalysisService;
+import br.edu.melif.service.ChartService;
 import br.edu.melif.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -26,6 +27,7 @@ public class AnalysisController {
 
     private final AnalysisService analysisService;
     private final UserService userService;
+    private final ChartService chartService;
 
     // ── Busca ──────────────────────────────────────────────────────────────────
 
@@ -57,6 +59,40 @@ public class AnalysisController {
         model.addAttribute("filter", filter);
         model.addAttribute("results", results);
         model.addAttribute("searched", true);
+        return "analysis/search";
+    }
+
+    // ── Gráfico comparativo ────────────────────────────────────────────────────
+
+    @PostMapping("/chart")
+    public String generateChart(@AuthenticationPrincipal UserDetails principal,
+                                @ModelAttribute AnalysisFilterDTO filter,
+                                @RequestParam(required = false) List<Long> selectedIds,
+                                Model model) {
+        User user = userService.findByEmail(principal.getUsername());
+        List<Analysis> results = analysisService.search(filter, user);
+
+        model.addAttribute("user", user);
+        model.addAttribute("isAdmin", user.getRole() == User.Role.ADMIN);
+        model.addAttribute("species", analysisService.distinctSpecies());
+        model.addAttribute("years", analysisService.distinctYears());
+        if (user.getRole() == User.Role.ADMIN) model.addAttribute("users", userService.findAll());
+        model.addAttribute("filter", filter);
+        model.addAttribute("results", results);
+        model.addAttribute("searched", true);
+        model.addAttribute("selectedIds", selectedIds != null ? selectedIds : List.of());
+
+        boolean hasSelection = selectedIds != null && !selectedIds.isEmpty();
+        boolean hasParameters = filter.getParameters() != null && !filter.getParameters().isEmpty();
+
+        if (hasSelection && hasParameters) {
+            List<Analysis> selected = analysisService.findByIds(selectedIds);
+            model.addAttribute("chartUrl", chartService.buildComparisonChartUrl(selected, filter.getParameters()));
+        } else {
+            model.addAttribute("chartError",
+                    "Selecione ao menos uma análise (checkbox na tabela) e um parâmetro para gerar o gráfico.");
+        }
+
         return "analysis/search";
     }
 

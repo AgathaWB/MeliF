@@ -1,6 +1,7 @@
 package br.edu.melif.service;
 
 import br.edu.melif.model.User;
+import br.edu.melif.repository.AnalysisRepository;
 import br.edu.melif.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -15,6 +16,7 @@ import java.util.List;
 public class UserService implements UserDetailsService {
 
     private final UserRepository repo;
+    private final AnalysisRepository analysisRepo;
     private final PasswordEncoder encoder;
 
     @Override
@@ -42,9 +44,14 @@ public class UserService implements UserDetailsService {
 
     public List<User> findAll() { return repo.findAll(); }
 
-    public void deactivate(Long id) {
-        User u = repo.findById(id).orElseThrow();
-        u.setActive(false);
-        repo.save(u);
+    public void delete(Long id) {
+        User u = repo.findById(id).orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
+        long count = analysisRepo.countByUser(u);
+        if (count > 0) {
+            throw new IllegalStateException(
+                    "Este usuário possui " + count + " análise(s) cadastrada(s) e não pode ser excluído. "
+                            + "Exclua as análises dele primeiro (ou reatribua a outro analista).");
+        }
+        repo.deleteById(id);
     }
 }

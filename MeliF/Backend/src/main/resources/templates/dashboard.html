@@ -25,6 +25,10 @@
       <div class="stat-label">HMF médio (mg/kg)</div>
       <div class="stat-value" th:text="${avgHmf}">0.0</div>
     </div>
+    <div class="section-header">
+      <h2 class="font-display" style="margin:0">Gráfico de HMF</h2>
+    </div>
+    <img th:src="${hmfChartUrl}" alt="Gráfico HMF" style="max-width:100%; margin-bottom:28px;"/>
   </div>
 
   <div class="section-header">

@@ -3,6 +3,7 @@ package br.edu.melif.controller;
 import br.edu.melif.model.Analysis;
 import br.edu.melif.model.User;
 import br.edu.melif.service.AnalysisService;
+import br.edu.melif.service.ChartService;
 import br.edu.melif.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,6 +20,7 @@ public class DashboardController {
 
     private final AnalysisService analysisService;
     private final UserService userService;
+    private final ChartService chartService; // injetei via construtor (Lombok já faz isso pelo @RequiredArgsConstructor)
 
     @GetMapping("/dashboard")
     public String dashboard(@AuthenticationPrincipal UserDetails principal, Model model) {
@@ -43,6 +45,9 @@ public class DashboardController {
         model.addAttribute("totalAnalyses", totalAnalyses);
         model.addAttribute("totalSpecies", totalSpecies);
         model.addAttribute("avgHmf", String.format("%.1f", avgHmf));
+        model.addAttribute("hmfChartUrl", chartService.buildHmfChartUrl(analyses.stream().limit(5).toList()));
         return "dashboard";
     }
+
+   
 }
