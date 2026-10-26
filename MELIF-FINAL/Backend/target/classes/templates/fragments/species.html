@@ -1,9 +1,0 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<body>
-
-<!-- Nome científico em itálico; o nome popular entre parênteses fica em fonte normal. -->
-<span th:fragment="species(sp)"><em th:text="${#strings.contains(sp, ' (') ? #strings.substringBefore(sp, ' (') : sp}"></em><span th:if="${#strings.contains(sp, ' (')}" th:text="${' (' + #strings.substringAfter(sp, ' (')}"></span></span>
-
-</body>
-</html>
