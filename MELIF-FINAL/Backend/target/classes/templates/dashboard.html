@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav(${user}, ${isAdmin})}"></div>
+
+<div class="container">
+  <h1 class="page-title font-display">Olá, <span th:text="${user.name}">Usuário</span></h1>
+
+  <div class="grid grid-3" style="margin-bottom:28px">
+    <div class="stat-card">
+      <div class="stat-label">Total de análises</div>
+      <div class="stat-value" th:text="${totalAnalyses}">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Espécies distintas</div>
+      <div class="stat-value" th:text="${totalSpecies}">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">HMF médio (mg/kg)</div>
+      <div class="stat-value" th:text="${avgHmf}">0.0</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2 class="font-display" style="margin:0">Análises recentes</h2>
+    <a th:href="@{/analysis/new}" class="btn btn-primary">+ Nova análise</a>
+  </div>
+
+  <div class="table-wrap" th:if="${!analyses.isEmpty()}">
+    <table class="table-melif">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Espécie</th>
+          <th>Ano</th>
+          <th>Umidade (%)</th>
+          <th>HMF (mg/kg)</th>
+          <th>pH</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${analyses}">
+          <td th:text="${a.sampleCode}"></td>
+          <td><span th:replace="~{fragments/species :: species(${a.species})}"></span></td>
+          <td th:text="${a.year}"></td>
+          <td th:text="${a.umidade}"></td>
+          <td th:text="${a.hmf}"></td>
+          <td th:text="${a.ph}"></td>
+          <td th:text="${a.createdAt}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" th:if="${analyses.isEmpty()}">
+    Nenhuma análise cadastrada ainda. <a th:href="@{/analysis/new}">Registrar a primeira</a>.
+  </div>
+</div>
+</body>
+</html>
