@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Administração — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav(${user}, ${isAdmin})}"></div>
+
+<div class="container">
+  <h1 class="page-title font-display">Administração</h1>
+  <p class="page-subtitle">Gestão de usuários e visão geral do sistema</p>
+
+  <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+  <div class="grid grid-2" style="margin-bottom:28px">
+    <div class="stat-card">
+      <div class="stat-label">Usuários cadastrados</div>
+      <div class="stat-value" th:text="${totalUsers}">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total de análises</div>
+      <div class="stat-value" th:text="${totalAnalyses}">0</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2 class="font-display" style="margin:0">Usuários</h2>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:32px">
+    <table class="table-melif">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Perfil</th>
+          <th>Criado em</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.name}"></td>
+          <td th:text="${u.email}"></td>
+          <td>
+            <span class="badge" th:classappend="${u.role.name() == 'ADMIN'} ? 'badge-admin' : 'badge-user'" th:text="${u.role}"></span>
+          </td>
+          <td th:text="${u.createdAt}"></td>
+          <td>
+            <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" style="display:inline"
+                  onsubmit="return confirm('Excluir este usuário? Só é possível se ele não tiver análises cadastradas. Essa ação não pode ser desfeita.');">
+              <button type="submit" class="btn btn-danger" style="padding:6px 12px;font-size:12px">Excluir</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-header">
+    <h2 class="font-display" style="margin:0">Adicionar usuário</h2>
+  </div>
+
+  <form th:action="@{/admin/users/add}" method="post" class="card" style="max-width:480px">
+    <label for="name">Nome</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">E-mail</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="password">Senha</label>
+    <input type="password" id="password" name="password" required>
+
+    <label for="role">Perfil</label>
+    <select id="role" name="role">
+      <option value="USER">Usuário</option>
+      <option value="ADMIN">Administrador</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Adicionar</button>
+  </form>
+
+  <h2 class="font-display" style="margin:36px 0 16px">Todas as análises</h2>
+  <div class="table-wrap" th:if="${!analyses.isEmpty()}">
+    <table class="table-melif">
+      <thead>
+        <tr><th>Código</th><th>Espécie</th><th>Ano</th><th>Analista</th><th>HMF</th><th>pH</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${analyses}">
+          <td th:text="${a.sampleCode}"></td>
+          <td><span th:replace="~{fragments/species :: species(${a.species})}"></span></td>
+          <td th:text="${a.year}"></td>
+          <td th:text="${a.user.name}"></td>
+          <td th:text="${a.hmf}"></td>
+          <td th:text="${a.ph}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" th:if="${analyses.isEmpty()}">Nenhuma análise cadastrada.</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amostras — MeliF</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <datalist id="species-list">
+    <option value="Apis mellifera">
+    <option value="Tetragonisca angustula (Jataí)">
+    <option value="Melipona scutellaris (Uruçu)">
+    <option value="Scaptotrigona sp. (Tubiba)">
+    <option value="Melipona quadrifasciata (Mandaçaia)">
+    <option value="Frieseomelitta varia (Marmelada)">
+    <option value="Trigona spinipes (Irapuã)">
+    <option th:each="s : ${species}" th:value="${s}"></option>
+  </datalist>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: nav(${user}, ${isAdmin})}"></div>
+
+<div class="container">
+  <h1 class="page-title font-display">Amostras</h1>
+  <p class="page-subtitle">Cadastre cada amostra de mel uma vez. Qualquer usuário pode escolhê-la em Nova Análise, e assim várias análises ficam ligadas à mesma amostra.</p>
+
+  <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert alert-error" th:if="${error}" th:text="${error}"></div>
+
+  <form th:action="@{/samples}" method="post" class="card" style="margin-bottom:24px">
+    <fieldset>
+      <legend>Nova amostra</legend>
+      <div class="form-row">
+        <div>
+          <label for="code">Código da amostra</label>
+          <input type="text" id="code" name="code" required maxlength="100" placeholder="ex: MEL-2026-001">
+        </div>
+        <div>
+          <label for="species">Espécie</label>
+          <input type="text" id="species" name="species" list="species-list" required placeholder="ex: Apis mellifera">
+        </div>
+        <div>
+          <label for="origin">Origem / procedência</label>
+          <input type="text" id="origin" name="origin" placeholder="ex: Cascavel - PR">
+        </div>
+      </div>
+      <label for="notes">Observações (opcional)</label>
+      <input type="text" id="notes" name="notes" maxlength="500" placeholder="ex: colmeia B, coleta de outubro">
+    </fieldset>
+    <button type="submit" class="btn btn-primary">Cadastrar amostra</button>
+  </form>
+
+  <div class="section-header">
+    <h2 class="font-display" style="margin:0">Amostras cadastradas (<span th:text="${samples.size()}">0</span>)</h2>
+  </div>
+
+  <div class="table-wrap" th:if="${!samples.isEmpty()}">
+    <table class="table-melif">
+      <thead>
+        <tr><th>Código</th><th>Espécie</th><th>Origem</th><th>Análises</th><th>Cadastrada por</th><th>Data</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="s : ${samples}">
+          <td th:text="${s.code}"></td>
+          <td><span th:replace="~{fragments/species :: species(${s.species})}"></span></td>
+          <td th:text="${s.origin}"></td>
+          <td th:text="${counts.getOrDefault(s.id, 0L)}"></td>
+          <td th:text="${s.createdBy != null} ? ${s.createdBy.name} : ''"></td>
+          <td th:text="${s.createdAt}"></td>
+          <td>
+            <form th:action="@{/samples/{id}/delete(id=${s.id})}" method="post"
+                  onsubmit="return confirm('Excluir esta amostra?')" style="margin:0">
+              <button type="submit" class="btn-link" style="color:var(--danger)">Excluir</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" th:if="${samples.isEmpty()}">Nenhuma amostra cadastrada ainda.</div>
+</div>
+</body>
+</html>
